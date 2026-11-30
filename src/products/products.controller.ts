@@ -1,7 +1,10 @@
-import { Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { PRODUCT_SERVICE } from '../config';
-import { ClientProxy } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
 import { PaginationDto } from '../common/dto/pagination.dto';
+import { firstValueFrom } from 'rxjs';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
 
 @Controller('products')
 export class ProductsController {
@@ -11,8 +14,8 @@ export class ProductsController {
 
 
   @Post()
-  create(){
-    return 'crea un producto';
+  async create(@Body() createProductDto: CreateProductDto){
+    return await this.productsClient.send({cmd: 'create_product'}, createProductDto);
   }
 
   @Get()
@@ -21,18 +24,42 @@ export class ProductsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string){
-    return this.productsClient.send({cmd: 'find_one_product'}, {id: id})
+  async findOne(@Param('id') id: string){
+    try{
+      const product = await firstValueFrom(
+        this.productsClient.send({cmd: 'find_one_product'}, {id: id})
+      );
+      return product;
+    } catch(error: any){
+      throw new RpcException(error);
+    }
   }
 
   @Delete(':id')
-  delete(@Param('id') id: string){
-    return `Eliminar ${+id}`;
+  async delete(@Param('id') id: string){
+    try{
+      const product = await firstValueFrom(
+        this.productsClient.send({cmd: 'delete_product'}, {id: id})
+      );
+      return product;
+    } catch(error: any){
+      throw new RpcException(error);
+    }
   }
 
   @Patch(':id')
-  update(@Param('id') id: string){
-    return `Actualizar ${+id}`;
+  async update(@Param('id', ParseIntPipe) id: number, @Body() updateProductDto: UpdateProductDto){
+    try{
+      const product = await firstValueFrom(
+        this.productsClient.send({cmd: 'update_product'}, {
+          id,
+          ...updateProductDto
+        })
+      );
+      return product;
+    } catch(error: any){
+      throw new RpcException(error);
+    }
   }
 
 }

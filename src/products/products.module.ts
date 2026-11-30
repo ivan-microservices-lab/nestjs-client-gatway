@@ -14,7 +14,7 @@ import { envs, PRODUCT_SERVICE } from '../config';
         transport: Transport.TCP,
         options: {
           host: envs.productsMicroserviceHost,
-          port: envs.productMicroservicePort
+          port: envs.productsMicroservicePort
         } 
       },
     ]),
