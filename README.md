@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/organization-pic.jpg" width="150" alt="Organization Logo" />
+  <img src=".github/hello.jpeg"  alt="Organization Logo" />
 </p>
 
 
